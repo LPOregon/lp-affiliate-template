@@ -314,6 +314,8 @@ img { max-width: 100%; height: auto; display: block; }
 }
 
 .hero-content .eyebrow {
+  font-size: clamp(15px, 2vw, 20px);
+  letter-spacing: 1px;
   margin-bottom: 28px;
 }
 
@@ -391,6 +393,12 @@ img { max-width: 100%; height: auto; display: block; }
 
 .principles {
   background: var(--paper);
+}
+
+.section-more {
+  margin-top: 24px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .principles-grid {

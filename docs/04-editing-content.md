@@ -122,7 +122,7 @@ To edit `_config.yml`:
 - `title` — Your affiliate name, e.g. "Podunk Libertarians"
 - `description` — A short description for search engines, e.g. "The Libertarian Party affiliate serving Jerkwater and Unincorporated Podunk"
 - `email` — Your affiliate's contact email
-- `geography` — Shown in the hero eyebrow, e.g. "Jerkwater and Unincorporated Podunk"
+- `geography` — Shown in the About section, e.g. "Jerkwater and Unincorporated Podunk"
 - `paid_for_by` — Legal disclaimer shown in the footer, e.g. "Paid for by the Podunk Libertarians PAC"
 
 ### URLs
@@ -155,14 +155,16 @@ If both are blank, the Get Involved button does not appear.
 If your site is already proxied through Cloudflare, you can use Cloudflare Analytics instead — it requires no changes to the template, as tracking is handled at the DNS layer.
 
 ### Images
-Logo and hero background image are not managed through the CMS. To replace them:
+
+Replace the logo or homepage background photo directly in GitHub.
+
 1. Prepare your files:
-   - Logo: save as `logo.png`. PNG format with transparent background is required. The site is designed around the standard LP torch eagle proportions (approximately 200×170px) — images significantly outside these proportions may affect the hero layout.
-   - Hero image: save as `skyline.jpg` (landscape, at least 1200px wide)
+   - Logo: save as `logo.png`. PNG format with transparent background is required. Use the template logo’s 316 × 100 proportions for a similar fit.
+   - For the homepage photo, choose a local landscape you have permission to publish. Aim for 1920 × 695 pixels (the placeholder size) and keep the main subject near the center so it survives a narrow crop. Export the same crop twice, as `skyline.webp` and `skyline.jpg`. Browsers that support WebP display that version first.
 2. In your repo, navigate to `assets/images/`
 3. Click **Add file → Upload files**
 4. Upload your images — GitHub will replace the existing files if the names match
-5. Commit the changes
+5. Commit the changes. After the site rebuilds, open the homepage on a phone and a desktop. Check that the new photo appears, the subject is recognizable, and the headline is easy to read over it.
 
 ---
 

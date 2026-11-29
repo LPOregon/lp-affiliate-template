@@ -17,18 +17,18 @@ geography: "Jerkwater and Unincorporated Podunk"
 paid_for_by: "Paid for by the Podunk Libertarians PAC"
 
 # --- Social links -------------------------------------------------------------
-twitter: "https://twitter.com/PodunkLiberty"
-facebook: "https://www.facebook.com/PodunkLibertarians"         # Public page
-instagram: "https://www.instagram.com/podunklibertarians"
-facebook_group: "https://www.facebook.com/groups/your-group-here"  # Members group (optional)
+twitter: ""
+facebook: ""         # Public page
+instagram: ""
+facebook_group: ""  # Members group (optional)
 
 # --- Party links --------------------------------------------------------------
 lp_national: "https://www.lp.org"
-lp_state: "https://lp[state].org"
+lp_state: ""
 state_party_name: "LP [State]"
 
 # --- Donation -----------------------------------------------------------------
-anedot_url: "https://secure.anedot.com/your-org-here"
+anedot_url: ""
 
 # --- Mailing list (choose one approach, leave the other blank) ----------------
 # Option A: Embed a Brevo signup form directly on the page (lowest friction)

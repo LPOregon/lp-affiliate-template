@@ -23,6 +23,8 @@ A free, professional website template for your LP affiliate. It includes:
 | 2. Generate a personal access token for the CMS | 5 min | [CMS Authentication](03-cms-auth-setup.md) |
 | 3. Log into /admin and fill in your content | 15–30 min | [Editing Content](04-editing-content.md) |
 
+Before launch, replace the placeholder skyline with a local photo and check the homepage on a phone. Follow the [image replacement instructions](04-editing-content.md#images).
+
 That's it. No server to maintain, no monthly bill, no web developer needed after initial setup.
 
 The template includes an automated setup check: every time you push a change, it verifies your configuration and reports any remaining placeholder values in plain English in the Actions tab. GitHub Pages is enabled for you automatically on your first push.
