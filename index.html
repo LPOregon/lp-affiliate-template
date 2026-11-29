@@ -6,10 +6,19 @@ layout: default
 <section class="hero">
   <div class="hero-overlay">
     <div class="hero-content">
-      <img src="{{ '/assets/images/logo.png' | relative_url }}" alt="{{ site.title | escape }} logo" class="hero-logo" width="316" height="100">
-      <p class="eyebrow">{{ site.title | escape }}</p>
-      <h1>All Your Freedoms.<br><em>All the Time.</em></h1>
+      <img src="{{ '/assets/images/logo.png' | relative_url }}" alt="" class="hero-logo" width="316" height="100">
+      <h1>{{ site.title | escape }}</h1>
+      <p class="hero-slogan">All Your Freedoms. All the Time.</p>
       <p class="hero-sub">{{ site.data.site.hero_sub | escape }}</p>
+      {% assign meetup = site.data.site.meetup %}
+      {% assign meeting_day = meetup.luma_next_date | default: meetup.day %}
+      {% if meeting_day and meeting_day != "" %}
+      <div class="hero-meeting">
+        <h2>{% if meetup.luma_next_date and meetup.luma_next_date != "" %}Next meeting{% else %}Monthly meeting{% endif %}</h2>
+        <p>{{ meeting_day | escape }}{% if meetup.time and meetup.time != "" %} · {{ meetup.time | escape }}{% endif %}</p>
+        {% if meetup.location and meetup.location != "" %}<p>{{ meetup.location | escape }}</p>{% endif %}
+      </div>
+      {% endif %}
       <div class="hero-buttons">
         <a href="#meetups" class="btn btn-primary">Meeting details</a>
         {% unless site.brevo_embed_url == "" or site.brevo_embed_url == nil %}

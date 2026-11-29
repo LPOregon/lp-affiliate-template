@@ -92,7 +92,6 @@ img { max-width: 100%; height: auto; display: block; }
 }
 
 /* eyebrow on dark surfaces */
-.hero .eyebrow,
 .meetups .eyebrow,
 .signup-section .eyebrow {
   color: var(--yellow);
@@ -291,8 +290,7 @@ img { max-width: 100%; height: auto; display: block; }
 }
 
 .hero-overlay {
-  position: absolute;
-  inset: 0;
+  width: 100%;
   background: radial-gradient(ellipse at 22% 50%, rgba(31, 31, 34, 0.86) 0%, rgba(31, 31, 34, 0.58) 38%, rgba(31, 31, 34, 0.15) 72%, rgba(31, 31, 34, 0) 100%);
   display: flex;
   align-items: center;
@@ -302,7 +300,9 @@ img { max-width: 100%; height: auto; display: block; }
   position: relative;
   z-index: 1;
   padding: 88px 64px;
-  max-width: 720px;
+  max-width: 820px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .hero-logo {
@@ -313,12 +313,6 @@ img { max-width: 100%; height: auto; display: block; }
   opacity: 0.92;
 }
 
-.hero-content .eyebrow {
-  font-size: clamp(15px, 2vw, 20px);
-  letter-spacing: 1px;
-  margin-bottom: 28px;
-}
-
 .hero-content h1 {
   font-family: var(--display);
   font-size: clamp(52px, 7.4vw, 92px);
@@ -326,11 +320,13 @@ img { max-width: 100%; height: auto; display: block; }
   line-height: 0.96;
   letter-spacing: -0.028em;
   color: var(--text-on-dark);
-  margin-bottom: 32px;
+  margin-bottom: 12px;
   text-transform: none;
 }
 
-.hero-content h1 em {
+.hero-slogan {
+  font-family: var(--display);
+  font-size: clamp(22px, 3vw, 32px);
   font-style: italic;
   color: var(--yellow);
   display: block;
@@ -343,10 +339,24 @@ img { max-width: 100%; height: auto; display: block; }
   color: rgba(255, 255, 255, 0.78);
   line-height: 1.65;
   max-width: 480px;
-  margin-bottom: 40px;
+}
+
+.hero-meeting {
+  margin-top: 24px;
+  padding-left: 16px;
+  border-left: 3px solid var(--yellow);
+  color: var(--text-on-dark);
+  line-height: 1.5;
+}
+
+.hero-meeting h2 {
+  font: 600 15px var(--sans);
+  color: var(--yellow);
+  margin-bottom: 4px;
 }
 
 .hero-buttons {
+  margin-top: 20px;
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
