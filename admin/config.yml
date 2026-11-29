@@ -44,6 +44,13 @@ collections:
             widget: "string"
             hint: "Appears below the main headline in the hero section and in the footer. e.g. 'A Libertarian Party of Oregon Affiliate'"
 
+          - label: "GoatCounter site code"
+            name: "goatcounter_code"
+            widget: "string"
+            required: false
+            pattern: ['^[a-zA-Z0-9](?:[a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?$', 'Enter only your GoatCounter subdomain, such as podunklp.']
+            hint: "For podunklp.goatcounter.com, enter podunklp. Leave blank to disable analytics."
+
           # --- Officers -------------------------------------------------------
           - label: "Officers"
             name: "officers"

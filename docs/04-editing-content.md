@@ -20,7 +20,7 @@ The CMS saves your changes as files in your GitHub repository. After you click *
 
 ## What You Can Edit in the CMS
 
-The CMS handles content that changes regularly: the hero subheadline, officers, meeting details (including Luma RSVP fields), resources, and news posts.
+The CMS handles the hero subheadline, analytics, officers, meeting details (including Luma RSVP fields), resources, and news posts.
 
 ### Hero Subheadline
 
@@ -29,6 +29,14 @@ The CMS handles content that changes regularly: the hero subheadline, officers, 
 - **Hero subheadline** — The line of text shown below the main headline in the hero section, and again in the footer. e.g. "A Libertarian Party of Oregon Affiliate"
 
 ---
+
+### Analytics (optional)
+
+Analytics is off by default. To enable it, create a GoatCounter site, then open **Site Settings** in the CMS. Enter the subdomain in **GoatCounter site code** and save. For `podunklp.goatcounter.com`, enter `podunklp`. To turn analytics off, clear the field and save. [GoatCounter](https://www.goatcounter.com)
+
+If you previously set `goatcounter_code` in `_config.yml`, save your code in the CMS and remove the old setting from `_config.yml`. Until you remove it, clearing the CMS field falls back to the old code.
+
+If your site is already proxied through Cloudflare, you can use Cloudflare Analytics instead — it requires no changes to the template, as tracking is handled at the DNS layer.
 
 ### Officers
 
@@ -145,11 +153,6 @@ To edit `_config.yml`:
 - `mailing_list_url` — A link to an external signup page. Used when `brevo_embed_url` is blank — shows a "Get Involved" button in the hero that opens the page in a new tab. Use this for Mailchimp, Google Forms, or any other service. Note: Mailchimp's embedded forms use a custom HTML/JS snippet that cannot be iframed; a link to your Mailchimp signup page is the correct approach.
 
 If both are blank, the Get Involved button does not appear.
-
-### Analytics (optional)
-- `goatcounter_code` — Your GoatCounter site code for privacy-friendly visitor analytics. GoatCounter is free, requires no cookies, and needs no consent banner. Sign up at [goatcounter.com](https://www.goatcounter.com), then enter your site code here — that's the subdomain portion of your GoatCounter URL (e.g. `podunklp` if your URL is `podunklp.goatcounter.com`). Leave blank to disable analytics entirely.
-
-If your site is already proxied through Cloudflare, you can use Cloudflare Analytics instead — it requires no changes to the template, as tracking is handled at the DNS layer.
 
 ### Images
 
