@@ -1,77 +1,47 @@
 # CMS Authentication Setup
 
-Sveltia CMS authenticates with GitHub using a **personal access token (PAT)**. This is much simpler than the OAuth setup required by older CMS tools — no third-party services, no callback URLs, no client secrets.
+Each officer signs in to Sveltia CMS with a fine-grained GitHub personal access token from their own account. For an organization-owned site, ask an administrator to add you as an organization member and grant write access to the website repository. For a personally owned repository, only the owner can use this flow. Use an organization-owned repository for multiple editors. [GitHub token limitations](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#fine-grained-personal-access-tokens-limitations)
 
-You generate a token on GitHub, and paste it into the CMS login screen. Your browser remembers the token, so you only need to do this once per device.
+## Create an editor token
 
-## Step 1: Generate a personal access token
+Open **Create editor token** in the Bootstrap run's **GitHub Pages** summary. The link fills in the name, description, resource owner, 30-day expiration, and Contents permission. GitHub may apply a shorter expiration under your organization's policy.
 
-1. Go to [github.com/settings/tokens](https://github.com/settings/tokens?type=beta)
-2. Click **Generate new token** → **Fine-grained token**
-3. Fill in:
-   - **Token name:** something like `Sveltia CMS - Podunk LP site`
-   - **Expiration:** see the note below on expiration options
-   - **Resource owner:** select your **organization** (not your personal account)
-   - **Repository access:** select **Only select repositories**, then pick your website repo
-4. Under **Repository permissions**, set:
-   - **Contents:** Read and write
-   - **Metadata:** Read-only (this is required and may already be selected)
-5. Click **Generate token**
-6. **Copy the token immediately** — you won't be able to see it again
+In GitHub, choose **Only select repositories** and select the single website repository named beside the link. Confirm the resource owner and permissions against the manual steps below before clicking **Generate token**.
 
-Store the token in a password manager (1Password, Bitwarden, etc.). If you lose it, you'll need to generate a new one.
+Copy the token into a password manager when GitHub displays it. Enter it only in your affiliate's CMS sign-in prompt. Keep the token value out of URLs, logs, workflow inputs, and repository files. Each officer keeps their token private.
 
-## Step 2: Log into the CMS
+### Enter the settings manually
 
-1. Open **Edit site** from the Bootstrap summary.
-2. Select **Sign In Using Access Token**.
-3. Paste your token and click **Sign In**.
+If the link is unavailable or GitHub leaves a field blank, open GitHub's [new fine-grained token form](https://github.com/settings/personal-access-tokens/new) and use these settings. The website repository's `OWNER/REPO` also appears under `backend.repo` in `admin/config.yml`.
 
-You're in. Your browser will remember the token for future sessions on this device.
+1. Give the token a name such as `Sveltia CMS editor`. Set expiration to 30 days or a shorter period required by the organization. The description is optional.
+2. Set **Resource owner** to `OWNER`, the account or organization that owns the website repository.
+3. Under **Repository access**, choose **Only select repositories** and select `REPO` only.
+4. Under **Repository permissions**, set **Contents** to **Read and write**. GitHub adds **Metadata** with **Read-only** access automatically. Leave all other permissions unset.
+5. Click **Generate token** and store the value as above.
 
-## Token expiration options
+If the owner or repository is missing from the form, check that you're signed in to the correct GitHub account. For an organization-owned site, ask an organization owner to check your membership, repository access, and the organization's fine-grained token policy.
 
-**Fine-grained tokens** are the recommended type. They can be scoped to a single repo with minimal permissions, which is more secure.
+### If GitHub shows Pending
 
-- **For personal accounts:** you can set tokens to never expire
-- **For organizations:** GitHub defaults to a 366-day maximum lifetime. Your org admin can change this under Settings → Personal access tokens → Fine-grained tokens → "Set maximum lifetimes"
+Ask an organization owner to review the request under the organization's **Settings → Personal access tokens → Pending requests**. Give them the token name and repository so they can find it. Wait for GitHub's approval notification before using the token to save edits. [GitHub's approval instructions](https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/managing-requests-for-personal-access-tokens-in-your-organization)
 
-If your org enforces a maximum lifetime, you'll need to regenerate the token before it expires. Set a calendar reminder.
+## Sign in and save an edit
 
-**Classic tokens** are an alternative if your org's token lifetime policy is too restrictive. They have no expiration requirement, but they grant broader access. If you use a classic token:
+1. Open **Edit site** from the Bootstrap summary once the site's HTTPS deployment is ready. You can also add `/admin/` to the end of the published site address, including any repository path. For example, `https://your-org.github.io/your-repo/admin/`.
+2. Select **Sign In Using Access Token**, paste your token, and click **Sign In**.
+3. Save an edit and confirm the change appears on the affiliate repository's default branch.
 
-1. Go to [github.com/settings/tokens](https://github.com/settings/tokens) → **Generate new token (classic)**
-2. Select the `repo` scope
-3. Set expiration to "No expiration" (or your preference)
-4. Generate and copy the token
+The browser remembers your sign-in on that device. See [Editing Content](04-editing-content.md) for how to make and publish changes.
 
-Classic tokens work the same way in the CMS login screen.
+## Renew your token
 
-## Multiple editors
+Before the current token expires, use **Create editor token** again or follow the manual steps. Give the replacement a distinct name, such as `Sveltia CMS editor Nov 2026`, and select the same single repository and permissions. If GitHub requires approval, wait for it while your current token is still valid.
 
-Each person who needs CMS access should:
-
-1. Have their own GitHub account
-2. Be added as a collaborator on the repo (Settings → Collaborators)
-3. Generate their own personal access token
-4. Log in at `/admin` with their own token
-
-Tokens are personal — never share them. If someone leaves the team, remove their collaborator access on the repo. Their token will stop working automatically.
+Sign out of the CMS, then open **Edit site** and sign in with the replacement token. After confirming you can save an edit, delete the old editor token from your [GitHub fine-grained token settings](https://github.com/settings/tokens?type=beta). Sign in with the replacement on any other devices you use for editing.
 
 ## Troubleshooting
 
-**"Not Found" or "Bad credentials" error on login:**
-- Make sure the `repo` field in `admin/config.yml` exactly matches your fork (e.g. `YourOrg/your-repo-name`)
-- Make sure your token has Contents: Read and write permission on the correct repository
-- If using a fine-grained token with an org as resource owner, check that the org hasn't blocked fine-grained tokens (Settings → Personal access tokens)
-
-**Token expired:**
-- Generate a new token following the steps above, then paste it in on the next login
-
-**CMS loads but shows no content:**
-- Check that `admin/config.yml` uses your repository's default branch
-- Verify the repo isn't private (GitHub Pages requires public repos on the free plan, or a Pro/Team plan for private repos)
-
-## Next step
-
-→ [Editing Content](04-editing-content.md)
+- **Not Found or Bad credentials.** Check that `admin/config.yml` points to the affiliate repository and that your token is current, approved if required, and scoped to that repository.
+- **Sign-in works but saving fails.** Check that your GitHub account has write access and that the token has **Contents → Read and write**.
+- **The CMS loads but shows no content.** Check that `admin/config.yml` uses the repository's default branch.

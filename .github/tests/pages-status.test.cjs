@@ -61,6 +61,17 @@ test('reports Pages permission denial with affiliate-specific links', async t =>
   assert.match(report, /Configuration saved at/);
   assert.match(report, /\[View site\]\(https:\/\/acme\.github\.io\/news\/\)/);
   assert.match(report, /\[Edit site\]\(https:\/\/acme\.github\.io\/news\/admin\/\)/);
+  const tokenLink = new URL(report.match(/\[Create editor token\]\(([^)]+)\)/)?.[1]);
+  assert.equal(tokenLink.origin + tokenLink.pathname, 'https://github.com/settings/personal-access-tokens/new');
+  assert.deepEqual([...tokenLink.searchParams], [
+    ['name', 'Sveltia CMS editor'],
+    ['description', 'Edit Acme/news in Sveltia CMS'],
+    ['target_name', 'Acme'],
+    ['expires_in', '30'],
+    ['contents', 'write'],
+  ]);
+  assert.match(report, /Only select repositories.*`Acme\/news`/);
+  assert.match(report, /github\.com\/Acme\/news\/blob\/production\/docs\/03-cms-auth-setup\.md/);
   assert.match(report, /Publication pending.*github\.com\/Acme\/news\/settings\/pages/);
   assert.match(report, /skyline\.webp.*skyline\.jpg.*headline readability on mobile/);
   assert.match(report, /github\.com\/Acme\/news\/blob\/production\/docs\/04-editing-content\.md#images/);

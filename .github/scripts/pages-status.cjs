@@ -62,8 +62,18 @@ async function checkPages({ github, context, core }) {
   const summary = core.summary.addHeading('GitHub Pages', 2);
   if (sha) {
     const editUrl = `${siteUrl}/admin/`;
+    const tokenParams = new URLSearchParams({
+      name: 'Sveltia CMS editor',
+      description: `Edit ${repo.owner}/${repo.repo} in Sveltia CMS`,
+      target_name: repo.owner,
+      expires_in: '30',
+      contents: 'write',
+    });
+    const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${tokenParams}`;
+    const authGuide = `${repoUrl}/blob/${encodeURIComponent(branch)}/docs/03-cms-auth-setup.md`;
     summary.addRaw(`Configuration saved at [${sha.slice(0, 7)}](${repoUrl}/commit/${sha}).`, true)
       .addRaw(`[View site](${siteUrl}/) · [Edit site](${editUrl})`, true)
+      .addRaw(`[Create editor token](${tokenUrl}) · Choose **Only select repositories**, then select only \`${repo.owner}/${repo.repo}\`. [Sign-in, approval, and renewal](${authGuide})`, true)
       .addRaw(`Pre-launch: replace both \`skyline.webp\` and \`skyline.jpg\` and check headline readability on mobile. [Photo instructions](${repoUrl}/blob/${encodeURIComponent(branch)}/docs/04-editing-content.md#images)`, true);
   }
 
