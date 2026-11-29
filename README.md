@@ -116,4 +116,4 @@ This template is designed to survive leadership transitions. Key principles:
 
 ## License
 
-I don't believe in imaginary property. Content template is CC0. Jekyll, Sveltia CMS, and all dependencies retain their own licenses.
+I don't believe in imaginary property. The CC0 dedication applies only to the template code. Artwork and logos remain the property of their respective rights holders. Jekyll, Sveltia CMS, and all dependencies retain their own licenses.
