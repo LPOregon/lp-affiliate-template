@@ -1,8 +1,8 @@
 name: Dependabot auto-merge
 
-# Runs daily. Enables auto-merge on any open Dependabot PR that is at least
-# 48 hours old. The cooldown gives the security community time to detect and
-# report compromised package releases before they land in forks.
+# Runs daily. Enables auto-merge on any open Dependabot PR. No age check here:
+# since 2026-07-14 Dependabot itself waits 3 days after a release before
+# opening a version-update PR, so a second wait would only add delay.
 #
 # Requires the repo's "Allow auto-merge" setting, which setup-check.yml
 # enables on first run.
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   merge:
-    name: Merge after cooldown
+    name: Enable auto-merge
     runs-on: ubuntu-latest
     steps:
       - name: Find and merge eligible PRs
@@ -26,8 +26,6 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            const COOLDOWN_MS = 48 * 60 * 60 * 1000;
-            const now = Date.now();
 
             const { data: prs } = await github.rest.pulls.list({
               owner, repo, state: 'open', per_page: 100,
@@ -40,15 +38,7 @@ jobs:
             }
 
             for (const pr of candidates) {
-              const ageMs = now - new Date(pr.created_at).getTime();
-              const ageH  = Math.floor(ageMs / 3600000);
-
-              if (ageMs < COOLDOWN_MS) {
-                core.info(`PR #${pr.number}: ${ageH}h old — cooldown not yet met (48h required).`);
-                continue;
-              }
-
-              core.info(`PR #${pr.number}: ${ageH}h old — enabling auto-merge.`);
+              core.info(`PR #${pr.number}: enabling auto-merge.`);
               try {
                 await github.graphql(`
                   mutation($id: ID!) {

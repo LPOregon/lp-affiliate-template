@@ -112,7 +112,7 @@ This template is designed to survive leadership transitions. Key principles:
 | File | Notes |
 |------|-------|
 | `assets/images/logo.png` | Replace with your own county LP logo |
-| `assets/images/skyline.jpg` | Replace with a public domain photo of your city |
+| `assets/images/skyline.webp` and `skyline.jpg` | [Replace both versions with a local photo](docs/04-editing-content.md#images) |
 
 ## License
 
