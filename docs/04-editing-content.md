@@ -8,16 +8,13 @@ Once you're logged into the CMS at `/admin/`, you can update your affiliate's co
 
 The CMS saves your changes as files in your GitHub repository. After you click **Save**, the site rebuilds automatically — this takes about 60 seconds. Refresh your live site after that wait to see your changes.
 
-**Publish vs. Save:** When editing a News post, you'll see a **Publish** button. For Site Settings, Officers, Meeting, and Resources, use the **Save** button — there's no draft/publish distinction for those.
-
 ---
 
 ## Logging In
 
-1. Go to `https://your-site-url/admin/` (include the trailing slash)
-2. Click the small arrow (▾) next to "Sign in with GitHub"
-3. Select **Sign in with personal access token**
-4. Paste your token and click Sign In
+1. Open **Edit site** from the Bootstrap summary.
+2. Select **Sign In Using Access Token**.
+3. Paste your token and click **Sign In**.
 
 ---
 
@@ -84,11 +81,11 @@ Suggested resources to include: Mises Institute, LP Wiki, Institute for Justice,
 **In the CMS sidebar, click "Posts."**
 
 #### Writing a new post
-1. Click **New Posts**
+1. Open **News & Announcements** and click **New**
 2. Enter a **Title**
 3. Set the **Date** (defaults to today)
 4. Write your content in the body area — use the formatting toolbar for headers, bold, links, and lists
-5. Click **Publish** when ready
+5. Click **Save** to publish the post
 
 The post will appear on the homepage (three most recent shown) and on the `/news` archive page.
 
@@ -170,7 +167,7 @@ Replace the logo or homepage background photo directly in GitHub.
 
 ## After Saving
 
-After clicking Save or Publish in the CMS, or committing a change directly on GitHub:
+After clicking **Save** in the CMS, or committing a change directly on GitHub:
 
 1. GitHub Actions automatically rebuilds your site (~60 seconds)
 2. Refresh your live site to see the update

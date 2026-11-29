@@ -39,108 +39,28 @@ You now have your own copy of the template. All your edits happen here — you'r
 
 ## Step 5: Enable GitHub Actions
 
-The template includes an automated setup check that runs every time you push a change. It enables GitHub Pages for you and checks your config for unconfigured placeholder values.
+1. In your fork, open the **Actions** tab.
+2. Click **I understand my workflows, go ahead and enable them** if prompted.
 
-To enable it on your fork:
+## Step 6: Run Bootstrap
 
-1. In your forked repo, click the **Actions** tab
-2. Click **I understand my workflows, go ahead and enable them**
+1. In **Actions**, select **Bootstrap affiliate site** and click **Run workflow**.
+2. Select your default branch and enter your affiliate name.
+3. Leave the custom hostname blank to use your GitHub Pages address. For a custom domain, enter the hostname alone, such as `news.example.org`.
+4. Click **Run workflow**, open the run, and read its summary.
 
-That's all. Actions will run automatically on your next commit.
+Bootstrap uses your fork's repository and default branch to configure the site and CMS. With GitHub's default address, a repository named `your-org.github.io` publishes at the root. A repository named `website` publishes under `/website/`. A project with its own custom domain publishes at that domain’s root. A project that inherits the organization’s domain keeps its project path.
 
-> **If you skip this step:** you can still use the site, but you'll need to enable GitHub Pages manually (Settings → Pages → Deploy from a branch → main → /) and you won't get the automated setup checklist.
+## Step 7: Open the site and editor
 
-### Optional: run the one-time Bootstrap workflow
+Use **View site** and **Edit site** in the run summary. When publication is pending, follow the instructions for your repository.
 
-A second workflow, **Bootstrap repository settings**, applies settings that need repository-admin rights: it turns on Dependabot security updates, disables the wiki, enables auto-merge (so Dependabot updates can merge after their cooldown), and sets your repo's homepage URL. It only runs when you trigger it — that way an admin-level token is never issued on an ordinary push.
+- **Permissions or publishing source.** On a fresh fork, GitHub can require an administrator to enable Pages. Ask an administrator to open **Settings → Pages** and select **Deploy from a branch**, your default branch, and **/(root)**.
+- **Deployment.** Open the Pages deployment under **Actions**. If no build is running after enabling Pages, a maintainer can push a commit to the publishing branch to start one.
+- **Custom domain.** Confirm the hostname under **Settings → Pages → Custom domain**, then configure DNS and wait for HTTPS. [GitHub custom domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
 
-To run it once after forking:
+Rerun Bootstrap with the same inputs after resolving a pending status. Posts and unrelated settings stay in place. Leaving the hostname blank on a rerun retains the existing custom domain.
 
-1. In the **Actions** tab, click **Bootstrap repository settings** in the left sidebar
-2. Click **Run workflow** → **Run workflow**
+Generate your editor token and sign in through **Edit site**. [CMS authentication](03-cms-auth-setup.md).
 
-This is optional — your site works without it — but it keeps your fork's dependencies patched automatically.
-
-## Step 6: Update two config values
-
-Before you start editing content, you need to tell the site (and the CMS) where it lives.
-
-### 6a. Update `_config.yml`
-
-In your forked repo on GitHub, click on `_config.yml`, then click the pencil icon to edit.
-
-Change these two lines:
-
-```yaml
-url: "https://your-org.github.io"       # ← your GitHub org name
-baseurl: "/your-repo-name"              # ← your forked repo name
-```
-
-If you're using a custom domain (e.g. `podunklibertarians.org`), set:
-
-```yaml
-url: "https://www.podunklibertarians.org"
-baseurl: ""
-```
-
-Click **Commit changes** at the bottom.
-
-### 6b. Update `admin/config.yml`
-
-Click on `admin/config.yml`, then the pencil icon. Change the `repo` line:
-
-```yaml
-backend:
-  name: github
-  repo: YourOrgName/your-repo-name    # ← must match your fork exactly
-  branch: main
-```
-
-Click **Commit changes**.
-
-## Step 7: Verify
-
-After committing the config changes above, GitHub will rebuild your site (about 60 seconds). Check two things:
-
-**Check your live site:** visit `https://your-org.github.io/your-repo-name/`. You should see the template with Podunk placeholder content — your changes will appear shortly.
-
-**Check the setup report:** go to the **Actions** tab in your repo → click the most recent **Setup Check** run → click **Setup Check** in the left sidebar → click **Check configuration** to expand it. The job summary shows which fields still need your attention. The red 🔴 item (`admin/config.yml → repo`) must be fixed before the CMS will work; the yellow ⚠️ items are content you'll fill in through the CMS.
-
-Visit `https://your-site-url/admin/` to see the CMS login screen. You'll set up authentication in the next step.
-
-## Optional: Custom domain
-
-If you need to register a domain name, [Porkbun](https://porkbun.com) is a good choice — competitive pricing, no dark-pattern renewal markups, and full ALIAS record support (which simplifies the DNS setup below).
-
-If you have a domain name:
-
-1. In your repo, go to **Settings** → **Pages**
-2. Under "Custom domain," enter your domain — use the apex form (`podunklibertarians.org`) rather than `www` so both work
-3. Click **Save**
-4. At your domain registrar, add DNS records:
-
-   **Apex domain** (`podunklibertarians.org`) — add an ALIAS record (sometimes called ANAME or CNAME flattening):
-   ```
-   ALIAS  @  your-org.github.io
-   ```
-   If your registrar doesn't support ALIAS records, add these four A records instead:
-   ```
-   A  @  185.199.108.153
-   A  @  185.199.109.153
-   A  @  185.199.110.153
-   A  @  185.199.111.153
-   ```
-
-   **www subdomain** — add a CNAME record so `www.podunklibertarians.org` also works:
-   ```
-   CNAME  www  your-org.github.io
-   ```
-
-5. Wait for DNS propagation (usually a few minutes to a few hours; up to 24 hours in rare cases)
-6. Back in repo Settings → Pages, check **Enforce HTTPS** once the domain is verified
-
-Full reference: [GitHub's custom domain docs](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site)
-
-## Next step
-
-→ [CMS Authentication Setup](03-cms-auth-setup.md)
+Before launch, replace both placeholder skyline photo formats and check headline readability on mobile. [Image replacement instructions](04-editing-content.md#images).

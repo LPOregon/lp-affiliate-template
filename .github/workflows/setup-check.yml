@@ -1,23 +1,23 @@
 name: Setup Check
 
-# Runs on every push to main and can be triggered manually.
-# Does two things:
-#   1. Enables GitHub Pages (Deploy from main /) — needs only `pages: write`.
-#   2. Checks _config.yml / admin/config.yml / _data/site.yml for unconfigured
-#      placeholder values and reports results in the job summary.
-#
-# Settings that require admin rights (Dependabot security updates, wiki,
-# auto-merge, homepage URL) live in bootstrap.yml — a manual, one-time workflow —
-# so this automatic push workflow never carries an `administration: write` token.
-
 on:
   push:
-    branches: [main]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      sha:
+        required: true
+        type: string
+      site_url:
+        required: true
+        type: string
+      domain:
+        required: true
+        type: string
 
 concurrency:
   group: setup-check
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -26,42 +26,45 @@ permissions:
 jobs:
   setup-check:
     name: Setup Check
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     env:
-      REPO: ${{ github.repository }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      CONFIGURED_SHA: ${{ inputs.sha }}
+      SITE_URL: ${{ inputs.site_url }}
+      CUSTOM_DOMAIN: ${{ inputs.domain }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          persist-credentials: false
 
-      # ── Enable GitHub Pages (Deploy from main /) ──────────────────────────────
-      # Needs only `pages: write`. Admin-only settings live in bootstrap.yml.
-      - name: Enable GitHub Pages
+      - name: Read Pages domains
+        if: inputs.sha == ''
+        id: pages
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         continue-on-error: true
         with:
           script: |
-            const { owner, repo } = context.repo;
-            try {
-              await github.rest.repos.createPagesSite({
-                owner, repo,
-                build_type: 'legacy',
-                source: { branch: 'main', path: '/' },
-              });
-              core.info('✅ GitHub Pages enabled (Deploy from main /).');
-            } catch (e) {
-              if (e.status === 409) {
-                core.info('ℹ️  GitHub Pages already enabled.');
-              } else {
-                core.warning(
-                  `Could not enable Pages automatically (${e.message}). ` +
-                  'Enable manually: Settings → Pages → Deploy from a branch → main → /'
-                );
-              }
-            }
+            const { pagesDomains } = require('./.github/scripts/pages-status.cjs');
+            const { domain, ownerDomain } = await pagesDomains({ github, context });
+            core.setOutput('domain', domain);
+            core.setOutput('owner_domain', ownerDomain);
+
+      - name: Check Pages publication
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { checkPages } = require('./.github/scripts/pages-status.cjs');
+            await checkPages({ github, context, core });
 
       # ── Configuration check ───────────────────────────────────────────────────
       - name: Check configuration
+        env:
+          PAGES_DOMAIN: ${{ steps.pages.outputs.domain }}
+          PAGES_OWNER_DOMAIN: ${{ steps.pages.outputs.owner_domain }}
         shell: bash
         run: |
           set -euo pipefail
@@ -84,9 +87,20 @@ jobs:
           }
 
           # _config.yml — identity & URLs
-          check _config.yml "Podunk Libertarians"          warning  "title"            "Replace with your affiliate name"
-          check _config.yml "lporegon.github.io"           warning  "url"              "Set to your GitHub Pages URL, e.g. \`https://yourorg.github.io\`"
-          check _config.yml "/lp-affiliate-template"       warning  "baseurl"          "Set to your repo name, e.g. \`/your-repo-name\` (or \`\"\"\` for a custom domain)"
+          if detail=$(ruby .github/scripts/configure-affiliate.rb --check 2>&1); then
+            passes+=("_config.yml → site URL")
+          elif [[ -n "$SITE_URL" ]]; then
+            criticals+=("| 🔴 | \`_config.yml → URL and base path\` | Rerun Bootstrap to configure the site address |")
+            echo "::warning::$detail"
+          else
+            warnings+=("| ⚠️ | \`_config.yml → URL and base path\` | Rerun Bootstrap to configure the site address |")
+            echo "::warning::$detail"
+          fi
+          if ruby -rpsych -e 'exit(Psych.safe_load_file("_config.yml")["title"] != "Podunk Libertarians")'; then
+            passes+=("title")
+          else
+            warnings+=("| ⚠️ | \`title\` | Run Bootstrap with your affiliate name |")
+          fi
           check _config.yml "podunk@example.com"           warning  "email"            "Replace with your affiliate's contact address, or clear it"
           check _config.yml "Jerkwater and Unincorporated" warning  "geography"        "Set to your county or area name"
           check _config.yml "Podunk Libertarians PAC"      warning  "paid_for_by"      "Set your legal disclaimer"
@@ -100,12 +114,14 @@ jobs:
           check _config.yml "your-org-here"               warning  "anedot_url"       "Set your Anedot link, or clear it to hide the Donate button"
           check _config.yml "your-signup-form-here"       warning  "mailing_list_url" "Set your signup form URL, or clear it to hide the Get Involved button"
 
-          # admin/config.yml — CRITICAL: must match GITHUB_REPOSITORY exactly
-          admin_repo=$(grep -m1 '^\s*repo:' admin/config.yml | sed 's/.*repo:\s*//' | tr -d ' "')
-          if [[ "$admin_repo" == "$GITHUB_REPOSITORY" ]]; then
-            passes+=("admin/config.yml → repo")
+          # The CMS must publish to the current repository and its default branch.
+          if ruby -rpsych -e '
+            backend = Psych.safe_load_file("admin/config.yml").fetch("backend")
+            exit(backend.values_at("repo", "branch") == ENV.values_at("GITHUB_REPOSITORY", "DEFAULT_BRANCH"))
+          '; then
+            passes+=("admin/config.yml → repo and branch")
           else
-            criticals+=("| 🔴 | \`admin/config.yml → repo\` | Change \`repo:\` to \`${GITHUB_REPOSITORY}\` — **the CMS cannot save changes until this is fixed** |")
+            criticals+=("| 🔴 | \`admin/config.yml → backend\` | Set \`repo\` to \`$GITHUB_REPOSITORY\` and \`branch\` to \`$DEFAULT_BRANCH\` so the CMS can save edits |")
           fi
 
           # _data/site.yml — content placeholders
@@ -146,12 +162,12 @@ jobs:
             fi
 
             if [[ ${#criticals[@]} -eq 0 && ${#warnings[@]} -eq 0 ]]; then
-              echo "> 🎉 **All items configured.** Your site is fully set up!"
+              echo "> 🎉 **All items configured.** See the Pages summary for publication status."
               echo ""
             fi
 
             echo "---"
-            echo "_[Editing guide](https://github.com/${REPO}/blob/main/docs/04-editing-content.md) · [Troubleshooting](https://github.com/${REPO}/blob/main/docs/05-troubleshooting.md)_"
+            echo "_[Editing guide](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${DEFAULT_BRANCH}/docs/04-editing-content.md) · [Troubleshooting](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${DEFAULT_BRANCH}/docs/05-troubleshooting.md)_"
           } >> "$GITHUB_STEP_SUMMARY"
 
           # Fail if critical issues remain so the commit check badge turns red

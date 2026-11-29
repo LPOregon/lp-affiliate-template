@@ -1,78 +1,127 @@
-name: Bootstrap repository settings
-
-# One-time manual setup. Run this once after forking (Actions tab → Bootstrap
-# repository settings → Run workflow) to apply repository settings that require
-# admin rights:
-#   - Enable Dependabot security updates
-#   - Disable the wiki and enable auto-merge (needed for dependabot-auto-merge.yml)
-#   - Set the repo homepage URL from _config.yml (once you've set your own URL)
-#
-# This is a separate manual workflow — rather than part of the automatic push
-# workflow — so an `administration: write` token is only ever issued when you
-# deliberately run it, not on every push.
+name: Bootstrap affiliate site
 
 on:
   workflow_dispatch:
+    inputs:
+      affiliate_name:
+        description: Affiliate name
+        required: true
+        type: string
+      custom_domain:
+        description: Custom hostname, if you have one (e.g. news.example.org)
+        type: string
 
 concurrency:
   group: bootstrap
-  cancel-in-progress: true
+  cancel-in-progress: false
 
-permissions:
-  contents: read
-  administration: write
+permissions: {}
 
 jobs:
-  bootstrap:
-    name: Bootstrap repository settings
+  configure:
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+      site_url: ${{ steps.configure.outputs.site_url }}
+      domain: ${{ steps.configure.outputs.domain }}
+    env:
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Require the default branch
+        env:
+          DISPATCH_REF: ${{ github.ref }}
+        run: |
+          if [[ "$DISPATCH_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            printf 'Run Bootstrap from the default branch (%s).\n' "$DEFAULT_BRANCH" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
-      # Each call is wrapped in try/catch so a permission error on one doesn't
-      # block the others. All failures surface as warnings, not job failures.
-      - name: Apply repository settings
+      - name: Checkout the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/${{ github.event.repository.default_branch }}
+
+      - name: Read existing Pages domain
+        id: pages
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const { owner, repo } = context.repo;
-
-            // 1. Enable Dependabot security updates (automated PRs for vulnerabilities)
+            const { pagesDomains } = require('./.github/scripts/pages-status.cjs');
             try {
-              await github.rest.repos.enableAutomatedSecurityFixes({ owner, repo });
-              core.info('✅ Dependabot security updates enabled.');
-            } catch (e) {
-              core.warning(`Dependabot security updates: ${e.message}`);
+              const { domain, ownerDomain } = await pagesDomains({ github, context });
+              core.setOutput('domain', domain);
+              core.setOutput('owner_domain', ownerDomain);
+            } catch (error) {
+              const { owner, repo } = context.repo;
+              await core.summary.addRaw(`Could not read the existing Pages settings. Ask a repository administrator to check [Settings → Pages](${process.env.GITHUB_SERVER_URL}/${owner}/${repo}/settings/pages) and review the workflow’s Pages access before rerunning Bootstrap.`, true).write();
+              throw error;
             }
 
-            // 2. Disable the wiki and enable auto-merge (needed for dependabot-auto-merge.yml)
-            try {
-              await github.rest.repos.update({ owner, repo, has_wiki: false, allow_auto_merge: true });
-              core.info('✅ Wiki disabled. Auto-merge enabled.');
-            } catch (e) {
-              core.warning(`Repo settings: ${e.message}`);
-            }
+      - name: Validate and configure the site
+        id: configure
+        env:
+          AFFILIATE_NAME: ${{ inputs.affiliate_name }}
+          CUSTOM_DOMAIN: ${{ inputs.custom_domain }}
+          PAGES_DOMAIN: ${{ steps.pages.outputs.domain }}
+          PAGES_OWNER_DOMAIN: ${{ steps.pages.outputs.owner_domain }}
+        run: |
+          set -o pipefail
+          ruby .github/scripts/configure-affiliate.rb 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
-            // 3. Set the repo homepage URL from _config.yml once the user has
-            //    updated it away from the template placeholder.
-            try {
-              const fs = require('fs');
-              const cfg = fs.readFileSync('_config.yml', 'utf8');
-              const urlMatch    = cfg.match(/^url:\s*"([^"]+)"/m);
-              const baseurlMatch = cfg.match(/^baseurl:\s*"([^"]*)"/m);
-              const descMatch   = cfg.match(/^description:\s*"([^"]+)"/m);
+      - name: Commit configuration
+        id: commit
+        run: |
+          git add -- _config.yml admin/config.yml
+          if [[ -f CNAME ]]; then git add -- CNAME; fi
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Configure affiliate site'
+            if ! git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"; then
+              cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          Configuration could not be saved. If the branch changed, rerun Bootstrap.
+          If a branch rule blocks the push, ask an administrator to apply the configuration through the required pull request process or allow this workflow to write.
+          EOF
+              exit 1
+            fi
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-              const siteUrl = urlMatch ? urlMatch[1] : '';
-              const baseurl  = baseurlMatch ? baseurlMatch[1] : '';
-
-              if (siteUrl && !siteUrl.includes('lporegon.github.io')) {
-                const homepage = siteUrl + baseurl;
-                const description = descMatch ? descMatch[1] : undefined;
-                await github.rest.repos.update({ owner, repo, homepage, description });
-                core.info(`✅ Repo homepage set to ${homepage}.`);
+      - name: Apply optional repository settings
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SITE_URL: ${{ steps.configure.outputs.site_url }}
+        with:
+          script: |
+            const repo = context.repo;
+            const url = `${process.env.GITHUB_SERVER_URL}/${repo.owner}/${repo.repo}`;
+            const settings = [
+              ['Enable Dependabot security updates', 'settings/security_analysis',
+                () => github.rest.repos.enableAutomatedSecurityFixes(repo)],
+              ['Disable the wiki and enable auto-merge', 'settings',
+                () => github.rest.repos.update({ ...repo, has_wiki: false, allow_auto_merge: true })],
+              ['Set the repository homepage', '',
+                () => github.rest.repos.update({ ...repo, homepage: process.env.SITE_URL })],
+            ];
+            for (const [label, path, request] of settings) {
+              try {
+                await request();
+              } catch (error) {
+                core.warning(`${label}: ${error.message}`);
+                core.summary.addRaw(`[${label}](${path ? `${url}/${path}` : url}) in the repository settings if needed.`, true);
               }
-            } catch (e) {
-              core.warning(`Homepage update: ${e.message}`);
             }
+            await core.summary.write();
+
+  setup-check:
+    needs: configure
+    permissions:
+      contents: read
+      pages: write
+    uses: ./.github/workflows/setup-check.yml
+    with:
+      sha: ${{ needs.configure.outputs.sha }}
+      site_url: ${{ needs.configure.outputs.site_url }}
+      domain: ${{ needs.configure.outputs.domain }}

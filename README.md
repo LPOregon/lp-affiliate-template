@@ -11,7 +11,7 @@ A free, forkable website template for Libertarian Party county and state affilia
 
 ## Before you start
 
-Setting this up takes an hour or two and involves creating a GitHub org, forking a repo, generating a personal access token, and editing a config file. None of the steps are difficult, but they assume you're comfortable following written instructions and copying values between browser tabs. If that describes you, you'll be fine. If it doesn't, consider pairing with someone technically inclined for the initial setup — after that, day-to-day editing happens entirely in the CMS with no code involved.
+Setting this up takes an hour or two and involves creating a GitHub org, forking a repo, running Bootstrap, and generating a personal access token. None of the steps are difficult, but they assume you're comfortable following written instructions and copying values between browser tabs. If that describes you, you'll be fine. If it doesn't, consider pairing with someone technically inclined for the initial setup — after that, day-to-day editing happens entirely in the CMS with no code involved.
 
 This template is maintained on a volunteer basis. Issues and pull requests are welcome, but response times aren't guaranteed. If you run into trouble, start with the [troubleshooting guide](docs/05-troubleshooting.md); if that doesn't help, open an issue on the template repo.
 
@@ -19,13 +19,13 @@ This template is maintained on a volunteer basis. Issues and pull requests are w
 
 | Step | Time | Guide |
 |------|------|-------|
-| 1. Create a GitHub org and fork this repo | 10 min | [docs/02-github-org-setup.md](docs/02-github-org-setup.md) |
+| 1. Create a GitHub org, fork this repo, and run Bootstrap | 10 min | [docs/02-github-org-setup.md](docs/02-github-org-setup.md) |
 | 2. Generate a personal access token | 5 min | [docs/03-cms-auth-setup.md](docs/03-cms-auth-setup.md) |
 | 3. Log into /admin and fill in your content | 15–30 min | [docs/04-editing-content.md](docs/04-editing-content.md) |
 
 **Total setup time: 30–60 minutes.** Full walkthrough starts at [docs/01-getting-started.md](docs/01-getting-started.md).
 
-> **Note on the Bootstrap workflow.** `.github/workflows/bootstrap.yml` is a one-time, manually-triggered (`workflow_dispatch`) setup step. GitHub generates empty "No jobs were run" runs for it on every push and emails about them, so **after you've run Bootstrap once during setup, disable it** to stop the noise: Actions tab → Bootstrap → "Disable workflow" (or `gh workflow disable bootstrap.yml`). This is per-repository state and is **not** copied to forks — every fork starts with the workflow enabled and must disable it after its own setup. (Forks may also need to click "I understand my workflows, go ahead and enable them" on the Actions tab first, which is standard GitHub behavior for any forked repo.) On this upstream template repo it is already disabled.
+Open the Bootstrap run summary for **View site**, **Edit site**, and any remaining Pages or DNS steps.
 
 ## Monthly maintenance
 

@@ -23,10 +23,9 @@ Store the token in a password manager (1Password, Bitwarden, etc.). If you lose 
 
 ## Step 2: Log into the CMS
 
-1. Go to `https://your-site-url/admin/`
-2. On the login screen, click the small arrow (▾) next to "Sign in with GitHub"
-3. Select **Sign in with personal access token**
-4. Paste your token and click Sign In
+1. Open **Edit site** from the Bootstrap summary.
+2. Select **Sign In Using Access Token**.
+3. Paste your token and click **Sign In**.
 
 You're in. Your browser will remember the token for future sessions on this device.
 
@@ -70,7 +69,7 @@ Tokens are personal — never share them. If someone leaves the team, remove the
 - Generate a new token following the steps above, then paste it in on the next login
 
 **CMS loads but shows no content:**
-- Check that `admin/config.yml` points to the right branch (should be `main`)
+- Check that `admin/config.yml` uses your repository's default branch
 - Verify the repo isn't private (GitHub Pages requires public repos on the free plan, or a Pro/Team plan for private repos)
 
 ## Next step

@@ -17,7 +17,7 @@ This guide covers problems that can occur after your site is up and running. For
 | `Liquid syntax error` | A content field contains a `{` or `}` character — escape it or rephrase |
 | `No such file` for an image | An image was referenced in a CMS field but not uploaded — re-upload the image |
 
-If no deployment appears at all, GitHub Pages may have been accidentally disabled. Go to **Settings → Pages** and confirm the Source is still set to **Deploy from a branch** with branch **main** and folder **/ (root)**.
+If no deployment appears at all, GitHub Pages may have been accidentally disabled. Go to **Settings → Pages** and confirm the Source is still set to **Deploy from a branch** with your **default branch** and folder **/ (root)**.
 
 ---
 
@@ -91,7 +91,7 @@ The site will rebuild from the restored file.
 
 **Symptom:** Logo, hero image, or post images show as broken image icons.
 
-- **Wrong baseurl:** If you recently added or removed a custom domain, `baseurl` in `_config.yml` may be wrong. With a custom domain it should be `""` (empty); without one it should be `"/your-repo-name"`.
+- **Wrong baseurl:** If you recently added or removed a custom domain, `baseurl` in `_config.yml` may be wrong. Use an empty base path for an owner site or a custom domain assigned directly to this repository. Use `"/your-repo-name"` for a project site on the default Pages address or an inherited owner domain.
 - **File not committed:** An image was referenced but never uploaded to the repo. Check `assets/images/` to confirm the file is there.
 - **Filename mismatch:** File references are case-sensitive on GitHub Pages. `Logo.png` and `logo.png` are different files.
 
@@ -103,7 +103,7 @@ The site will rebuild from the restored file.
 
 This is uncommon with native GitHub Pages deployment because GitHub manages the build environment itself. If it does happen:
 
-- **Check Settings → Pages** to confirm the source is still set to **Deploy from a branch → main → / (root)**
+- **Check Settings → Pages** to confirm the source is still set to **Deploy from a branch → default branch → / (root)**
 - **Check for a Dependabot PR** in your repo's Pull Requests tab. Dependabot occasionally opens PRs to update the `Gemfile` with security patches. Merging it may resolve the issue.
 - **If the site builds but looks wrong,** it's more likely a content or config issue than a build infrastructure problem — see "I accidentally broke a file" above.
 
